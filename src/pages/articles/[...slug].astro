@@ -30,14 +30,14 @@ import BaseNews from "../../layouts/news/BaseNews.astro";
     
     <div class="max-w-4xl mx-auto p-4">
       
-      <!-- Инфобокс: плавает справа, текст будет его обтекать -->
+      <!-- Инфобокс: плавает справа на широких экранах и занимает всю ширину на мобильных -->
       {infobox && (
-        <aside class="float-left w-64 mr-4 mb-4 border border-gray-300 rounded-lg overflow-hidden bg-gray-50 text-sm clearfix">
+        <aside class="float-none sm:float-left w-full sm:w-64 mr-0 sm:mr-4 mb-4 border border-gray-300 rounded-lg overflow-hidden bg-gray-50 text-sm clear-both sm:clear-none">
           {entry.data.image && (
             <Image
               src={entry.data.image as ImageMetadata}
               alt={entry.data.title}
-              class="w-full h-32 object-cover"
+              class="block mx-auto sm:w-full sm:h-full h-100 w-auto"
             />
           )}
           <div class="bg-gray-200 px-3 py-2 font-bold text-center border-b border-gray-300">
@@ -47,7 +47,7 @@ import BaseNews from "../../layouts/news/BaseNews.astro";
             <tbody>
               {Object.entries(infobox).map(([key, value]) => (
                 <tr class="border-b border-gray-200 last:border-b-0">
-                  <th class="text-left px-3 py-1.5 font-semibold text-gray-700 w-1/3 align-top">{key}</th>
+                  <th class="text-right px-3 py-1.5 font-semibold text-gray-700 w-1/3 align-top">{key}</th>
                   <td class="px-3 py-1.5 text-gray-900">{value}</td>
                 </tr>
               ))}

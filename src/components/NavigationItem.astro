@@ -1,0 +1,27 @@
+---
+interface MenuNode {
+  slug: string;
+  label: string;
+  href?: string;
+  children: MenuNode[];
+}
+
+interface Props {
+  node: MenuNode;
+}
+
+const { node } = Astro.props;
+---
+
+<li>
+  {node.href ? (
+    <a href={node.href}>{node.label}</a>
+  ) : (
+    <details>
+      <summary>{node.label}</summary>
+      <ul class="menu-submenu">
+        {node.children.map((child) => <Astro.self node={child} />)}
+      </ul>
+    </details>
+  )}
+</li>
