@@ -1,6 +1,8 @@
 const collectionLabels: Record<string, string> = {
   characters: "Персонажи",
+  minorcharacters: "Второстепенные персонажи",
   places: "Места",
+  setting: "Сеттинг",
   terms: "Термины",
 };
 

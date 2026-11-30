@@ -1,43 +1,14 @@
 ---
 import { getCollection } from "astro:content";
-import BaseNews from "../../layouts/news/BaseNews.astro";
-import { getArticleCollectionLabel } from "../../utils/articleCollections";
+import { getArticleSlug } from "../../utils/articlePaths";
 
 export async function getStaticPaths() {
   const posts = await getCollection("articles");
-  const collections = [
-    ...new Set(posts.map((post) => post.id.replace(/\.md$/, "").split("/")[0])),
-  ];
-
-  return collections.map((collection) => ({
-    params: { collection },
-    props: {
-      collection,
-      posts: posts
-        .filter((post) => post.id.replace(/\.md$/, "").startsWith(`${collection}/`))
-        .sort((a, b) => a.data.title.localeCompare(b.data.title, "ru")),
-    },
-  }));
+  return [...new Set(posts.map((post) => getArticleSlug(post.id).split("/")[0]))]
+    .map((collection) => ({ params: { collection } }));
 }
 
-const { collection, posts } = Astro.props;
-const title = getArticleCollectionLabel(collection);
+const { collection } = Astro.params;
+if (!collection) return Astro.redirect("/404");
+return Astro.redirect(`/${encodeURIComponent(collection)}`);
 ---
-
-<BaseNews>
-  <main class="mx-auto max-w-4xl p-4">
-    <h1>{title}</h1>
-    <ul>
-      {posts.map((post) => {
-        const slug = post.id.replace(/\.md$/, "").split("/");
-        return (
-          <li>
-            <a href={`/articles/${slug.map(encodeURIComponent).join("/")}`}>
-              {post.data.title}
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  </main>
-</BaseNews>

@@ -41,6 +41,25 @@ All commands are run from the root of the project, from a terminal:
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
+## Article content
+
+Articles in `src/content/articles` can use either `.md` or `.mdx`. Both formats
+use the same frontmatter schema and keep the same URL; use `.mdx` when an
+article needs Astro components.
+
+For example, after creating a component in `src/components/Card.astro`, an MDX
+article can import it and use it inline:
+
+```mdx
+import Card from "../../../components/Card.astro";
+
+<Card title="Important">
+  Extra information goes here.
+</Card>
+```
+
+Existing Markdown articles do not need to be converted.
+
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

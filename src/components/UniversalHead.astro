@@ -1,6 +1,19 @@
 
+---
+const canonicalPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+---
+
     <meta charset="UTF-8" />
-    <meta lang="ru" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ChanceCorp</title>
     <link rel="stylesheet" href="/styles/global.css" />
+    <link
+      rel="canonical"
+      href={canonicalPath}
+      data-pagefind-meta="url[href]"
+    />
+    <script is:inline>
+      const savedTheme = localStorage.getItem("chancecorp-theme");
+      document.documentElement.dataset.theme =
+        savedTheme === "dark" ? "dark" : "light";
+    </script>

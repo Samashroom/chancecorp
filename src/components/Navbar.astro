@@ -2,29 +2,81 @@
 import { getCollection } from "astro:content";
 import NavigationItem from "./NavigationItem.astro";
 import { getArticleCollectionLabel } from "../utils/articleCollections";
+import { getArticleSlug } from "../utils/articlePaths";
 
 const posts = await getCollection("articles");
-const collections = [...new Set(posts.map((post) => post.id.replace(/\.md$/, "").split("/")[0]))]
+const collections = [...new Set(posts.map((post) => getArticleSlug(post.id).split("/")[0]))]
   .sort((a, b) => getArticleCollectionLabel(a).localeCompare(getArticleCollectionLabel(b), "ru"));
 ---
 
-<nav class="article-navigation" aria-label="Навигация по коллекциям">
+<nav class="article-navigation" aria-label="Навигация по статьям">
+  
   <ul class="menu-root">
+    <li>
+      <a href="/" aria-label="Домашняя страница" title="Домашняя страница">
+        <svg class="home-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-5v-7h-5v7h-5A1.5 1.5 0 0 1 3 19.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </li>
     {collections.map((slug) => (
       <NavigationItem
         label={getArticleCollectionLabel(slug)}
-        href={`/articles/${encodeURIComponent(slug)}`}
+        href={`/${encodeURIComponent(slug)}`}
       />
     ))}
+    <li class="theme-toggle">
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Переключить на тёмную тему"
+        aria-pressed="false"
+      >
+        🌙
+      </button>
+    </li>
+    <li class="menu-search">
+      <pagefind-searchbox placeholder="Поиск по документам" max-results="5"></pagefind-searchbox>
+    </li>
   </ul>
 </nav>
+
+<script>
+  import "@pagefind/component-ui";
+  import "@pagefind/component-ui/css";
+
+  const themeToggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  if (!themeToggle) {
+    throw new Error("Theme toggle button was not found");
+  }
+
+  let activeTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+
+  function updateThemeButton() {
+    const isDark = activeTheme === "dark";
+    themeToggle.textContent = isDark ? "☀️" : "🌙";
+    themeToggle.setAttribute(
+      "aria-label",
+      isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему",
+    );
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+  }
+
+  updateThemeButton();
+  themeToggle.addEventListener("click", () => {
+    activeTheme = activeTheme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = activeTheme;
+    localStorage.setItem("chancecorp-theme", activeTheme);
+    updateThemeButton();
+  });
+</script>
 
 <style>
   .article-navigation {
     position: relative;
     z-index: 20;
     padding: 0.5rem 1rem;
-    background: #1f2937;
+    background: #033479;
     color: white;
   }
 
@@ -36,6 +88,36 @@ const collections = [...new Set(posts.map((post) => post.id.replace(/\.md$/, "")
     margin: 0 auto;
     padding: 0;
     list-style: none;
+  }
+
+  .menu-search {
+    flex: 1 1 16rem;
+    align-self: center;
+    max-width: 24rem;
+    margin-left: auto;
+  }
+
+  .theme-toggle {
+    align-self: center;
+  }
+
+  .theme-toggle button {
+    padding: 0.65rem 0.85rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .theme-toggle button:hover,
+  .theme-toggle button:focus-visible {
+    background: #346dc9;
+    outline-offset: -2px;
+  }
+
+  :global(.menu-search pagefind-searchbox) {
+    display: block;
   }
 
   :global(.article-navigation ul) {
@@ -53,7 +135,14 @@ const collections = [...new Set(posts.map((post) => post.id.replace(/\.md$/, "")
 
   :global(.article-navigation a:hover),
   :global(.article-navigation a:focus-visible) {
-    background: #374151;
+    background: #346dc9;
     outline-offset: -2px;
+  }
+
+  @media (max-width: 40rem) {
+    .menu-search {
+      flex-basis: 100%;
+      max-width: none;
+    }
   }
 </style>
