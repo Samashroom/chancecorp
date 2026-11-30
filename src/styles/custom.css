@@ -68,6 +68,49 @@ body {
   --tw-prose-code: var(--page-text);
 }
 
+.prose figure.markdown-image {
+  display: flow-root;
+  width: min(100%, 20rem);
+  margin-block: 0 1rem;
+  float: left;
+  text-align: center;
+}
+
+.prose figure.markdown-image--right {
+  float: right;
+  margin-inline: 1.25rem 0;
+}
+
+.prose figure.markdown-image--left {
+  margin-inline: 0 1.25rem;
+}
+
+.prose figure.markdown-image img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 24rem;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+.prose figure.markdown-image > p {
+  margin: 0;
+}
+
+.prose figure.markdown-image figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.875em;
+  line-height: 1.4;
+}
+
+@media (max-width: 40rem) {
+  .prose figure.markdown-image {
+    float: none;
+    margin-inline: auto;
+  }
+}
+
 @utility remark {
   display: flow-root;
   border: 1px solid currentColor;
