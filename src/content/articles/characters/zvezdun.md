@@ -1,7 +1,7 @@
 ---
 title: "Звездун"
 description: "Статья о персонаже"
-image: "../../../../assets/zvezdun.png"
+image: "../../../assets/zvezdun.png"
 infobox:
   Пол: "Мужской"
   Позиция: "Профессиональный маскот"

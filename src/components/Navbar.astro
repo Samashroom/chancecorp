@@ -1,63 +1,21 @@
 ---
 import { getCollection } from "astro:content";
 import NavigationItem from "./NavigationItem.astro";
-
-interface MenuNode {
-  slug: string;
-  label: string;
-  href?: string;
-  children: MenuNode[];
-}
-
-const directoryLabels: Record<string, string> = {
-  characters: "Персонажи",
-  minorcharacters: "Второстепенные персонажи",
-  places: "Места",
-  terms: "Термины",
-  major: "Основные персонажи",
-};
+import { getArticleCollectionLabel } from "../utils/articleCollections";
 
 const posts = await getCollection("articles");
-const items: MenuNode[] = [];
-
-for (const post of posts) {
-  const segments = post.id.replace(/\.md$/, "").split("/");
-  let currentLevel = items;
-
-  for (const [index, slug] of segments.entries()) {
-    let node = currentLevel.find((item) => item.slug === slug);
-
-    if (!node) {
-      node = {
-        slug,
-        label:
-          directoryLabels[slug] ??
-          slug.replace(/[-_]/g, " ").replace(/^./, (letter) => letter.toLocaleUpperCase("ru-RU")),
-        children: [],
-      };
-      currentLevel.push(node);
-    }
-
-    if (index === segments.length - 1) {
-      node.label = post.data.title;
-      node.href = `/articles/${segments.map(encodeURIComponent).join("/")}`;
-    } else {
-      currentLevel = node.children;
-    }
-  }
-}
-
-function sortItems(nodes: MenuNode[]) {
-  nodes.sort((a, b) => a.label.localeCompare(b.label, "ru"));
-  nodes.forEach((node) => sortItems(node.children));
-}
-
-sortItems(items);
+const collections = [...new Set(posts.map((post) => post.id.replace(/\.md$/, "").split("/")[0]))]
+  .sort((a, b) => getArticleCollectionLabel(a).localeCompare(getArticleCollectionLabel(b), "ru"));
 ---
 
-<nav class="article-navigation" aria-label="Навигация по статьям">
+<nav class="article-navigation" aria-label="Навигация по коллекциям">
   <ul class="menu-root">
-    {items.map((node) => <NavigationItem node={node} />)}
+    {collections.map((slug) => (
+      <NavigationItem
+        label={getArticleCollectionLabel(slug)}
+        href={`/articles/${encodeURIComponent(slug)}`}
+      />
+    ))}
   </ul>
 </nav>
 
@@ -84,8 +42,7 @@ sortItems(items);
     list-style: none;
   }
 
-  :global(.article-navigation a),
-  :global(.article-navigation summary) {
+  :global(.article-navigation a) {
     display: block;
     padding: 0.65rem 0.85rem;
     color: inherit;
@@ -95,49 +52,8 @@ sortItems(items);
   }
 
   :global(.article-navigation a:hover),
-  :global(.article-navigation summary:hover),
-  :global(.article-navigation a:focus-visible),
-  :global(.article-navigation summary:focus-visible) {
+  :global(.article-navigation a:focus-visible) {
     background: #374151;
     outline-offset: -2px;
-  }
-
-  :global(.article-navigation details) {
-    position: relative;
-  }
-
-  :global(.article-navigation details > summary) {
-    list-style-position: inside;
-  }
-
-  :global(.article-navigation .menu-submenu) {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    z-index: 30;
-    display: none;
-    min-width: 14rem;
-    margin: 0;
-    padding: 0.25rem 0;
-    background: #1f2937;
-    box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 20%);
-  }
-
-  :global(.article-navigation details[open] > .menu-submenu),
-  :global(.article-navigation details:hover > .menu-submenu),
-  :global(.article-navigation details:focus-within > .menu-submenu) {
-    display: block;
-  }
-
-  :global(.article-navigation .menu-submenu details > .menu-submenu) {
-    top: 0;
-    left: 100%;
-  }
-
-  @media (max-width: 40rem) {
-    :global(.article-navigation .menu-submenu details > .menu-submenu) {
-      top: 100%;
-      left: 0;
-    }
   }
 </style>

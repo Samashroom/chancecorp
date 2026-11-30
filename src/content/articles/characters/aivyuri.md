@@ -1,7 +1,7 @@
 ---
 title: "Айвью"
 description: ""
-image: "../../../../assets/aivyu logo.png"
+image: "../../../assets/aivyu logo.png"
 infobox:
   Пол: "Женский"
   Позиция: "Коммерческий СЕО Шанскорп"
