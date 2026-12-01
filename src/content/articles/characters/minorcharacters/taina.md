@@ -1,7 +1,7 @@
 ---
 title: "Тайна"
 description: "Статья о персонаже"
-image: ""
+image: "../../../../assets/taina.jpg"
 infobox:
   Пол: "Женский"
   Позиция: "Ученица средней школы"
